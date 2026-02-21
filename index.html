@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover">
+    <title>Meu Cabelo - Habbo Club Edition</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Fontes: Pixel art para títulos, moderna para leitura (Cliente Habbo Moderno) */
+        @import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        
+        :root {
+            --hc-gold: #E5B13A;
+            --hc-gold-dark: #B88A2D;
+            --hc-gold-light: #F9D976;
+            --hc-dark: #1E1E1E;
+            --hc-panel: #2A2A2A;
+            --hc-green: #3B533F; /* Sofá HC */
+            --hc-red: #8B2E2E; /* Roller HC */
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden; 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior: none; 
+            user-select: none;
+            /* Fundo Quarto HC - Chão Isométrico Subtil */
+            background-color: #121212;
+            background-image: 
+                linear-gradient(30deg, rgba(255,255,255,0.03) 12%, transparent 12.5%, transparent 87%, rgba(255,255,255,0.03) 87.5%, rgba(255,255,255,0.03)),
+                linear-gradient(150deg, rgba(255,255,255,0.03) 12%, transparent 12.5%, transparent 87%, rgba(255,255,255,0.03) 87.5%, rgba(255,255,255,0.03)),
+                linear-gradient(30deg, rgba(255,255,255,0.03) 12%, transparent 12.5%, transparent 87%, rgba(255,255,255,0.03) 87.5%, rgba(255,255,255,0.03)),
+                linear-gradient(150deg, rgba(255,255,255,0.03) 12%, transparent 12.5%, transparent 87%, rgba(255,255,255,0.03) 87.5%, rgba(255,255,255,0.03)),
+                linear-gradient(60deg, rgba(255,255,255,0.05) 25%, transparent 25.5%, transparent 75%, rgba(255,255,255,0.05) 75%, rgba(255,255,255,0.05)),
+                linear-gradient(60deg, rgba(255,255,255,0.05) 25%, transparent 25.5%, transparent 75%, rgba(255,255,255,0.05) 75%, rgba(255,255,255,0.05));
+            background-size: 80px 140px;
+            background-position: 0 0, 0 0, 40px 70px, 40px 70px, 0 0, 40px 70px;
+            color: white;
+        }
+        
+        .font-pixel { font-family: 'Silkscreen', cursive; }
+        
+        ::-webkit-scrollbar { display: none; }
+        * { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .smooth-scroll {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+        }
+
+        /* Animações Modernas e Suaves */
+        .animate-in { animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        /* ESTILO HABBO CLUB VIP PANELS */
+        .hc-panel {
+            background-color: rgba(42, 42, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(229, 177, 58, 0.3); /* Borda dourada subtil */
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+            border-radius: 12px;
+        }
+
+        .hc-header-bar {
+            background: linear-gradient(180deg, #333 0%, #222 100%);
+            border-bottom: 2px solid var(--hc-gold);
+            border-radius: 12px 12px 0 0;
+            padding: 10px 16px;
+        }
+
+        /* ESTILO DOS BOTÕES VIP */
+        .hc-btn-gold {
+            background: linear-gradient(180deg, var(--hc-gold-light) 0%, var(--hc-gold) 100%);
+            border: 1px solid var(--hc-gold-dark);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 4px 6px rgba(0,0,0,0.3);
+            color: #000;
+            text-transform: uppercase;
+            font-family: 'Silkscreen', cursive;
+            transition: all 0.1s;
+        }
+        .hc-btn-gold:active {
+            transform: translateY(2px);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hc-btn-dark {
+            background: linear-gradient(180deg, #444 0%, #2A2A2A 100%);
+            border: 1px solid #111;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 4px 6px rgba(0,0,0,0.3);
+            color: var(--hc-gold);
+            transition: all 0.1s;
+        }
+        .hc-btn-dark:active {
+            transform: translateY(2px);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* ESTILO DE INPUTS (Catálogo/Inventário) */
+        .hc-input {
+            background-color: rgba(0,0,0,0.5);
+            border: 1px solid #555;
+            color: white;
+            border-radius: 6px;
+            padding: 8px 12px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+        }
+        .hc-input:focus {
+            border-color: var(--hc-gold);
+            outline: none;
+        }
+
+        /* EMBLEMAS (HEXAGONS) */
+        .hc-badge {
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            background: linear-gradient(135deg, var(--hc-gold-light), var(--hc-gold-dark));
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px;
+        }
+        .hc-badge-inner {
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            background-color: var(--hc-dark);
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media screen and (max-width: 768px) {
+            input, select, textarea { font-size: 16px !important; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script>
+        window.addEventListener('error', function(e) {
+            const errDiv = document.createElement('div');
+            errDiv.style.cssText = 'position:fixed;top:20px;left:20px;right:20px;background:#8B2E2E;color:white;padding:15px;border-radius:12px;border:1px solid #E5B13A;box-shadow:0 10px 25px rgba(0,0,0,0.5);z-index:99999;font-family:sans-serif;';
+            errDiv.innerHTML = '<b style="font-size:16px;">🚨 Desconexão do Hotel:</b><br><br>' + e.message + '<br><br><small>Por favor, recarregue o cliente.</small>';
+            document.body.appendChild(errDiv);
+        });
+    </script>
+
+    <script type="text/babel" data-type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, onSnapshot, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBf1QNBMm8vtqVZoiwDxDYtLqAEDIRAudQ",
+            authDomain: "meu-cabelo-app.firebaseapp.com",
+            projectId: "meu-cabelo-app",
+            storageBucket: "meu-cabelo-app.firebasestorage.app",
+            messagingSenderId: "348474330654",
+            appId: "1:348474330654:web:af75d39dc2ea95b479280f"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = 'meu-cabelo-app';
+
+        const { useState, useEffect, useMemo, useRef } = React;
+
+        // TEMA HC FIXO (Não precisa de dark/light mode, o HC é essencialmente escuro e luxuoso)
+        const colors = {
+            textStrong: 'text-[#E5B13A]', // Gold
+            textLight: 'text-gray-300',
+            textMuted: 'text-gray-500',
+            hcGold: 'text-[#E5B13A]',
+            hcGreen: 'text-[#3B533F]',
+            hcRed: 'text-[#8B2E2E]'
+        };
+
+        const HAIR_STATUS = [
+            { id: 'danificado', icon: 'ph-warning-circle', color: 'text-red-500', bg: 'bg-red-500/20', label: 'Crítico', desc: 'Fios elásticos, quebra.' },
+            { id: 'seco', icon: 'ph-wind', color: 'text-orange-400', bg: 'bg-orange-400/20', label: 'Seco', desc: 'Áspero e sem brilho.' },
+            { id: 'oleoso', icon: 'ph-drop-half', color: 'text-gray-400', bg: 'bg-gray-400/20', label: 'Oleoso', desc: 'Raiz pesada.' },
+            { id: 'normal', icon: 'ph-smiley', color: 'text-[#E5B13A]', bg: 'bg-[#E5B13A]/20', label: 'Normal', desc: 'Saudável.' },
+            { id: 'hidratado', icon: 'ph-drop', color: 'text-blue-400', bg: 'bg-blue-400/20', label: 'Hidratado', desc: 'Macio e solto.' },
+            { id: 'perfeito', icon: 'ph-sparkle', color: 'text-[#E5B13A]', bg: 'bg-[#E5B13A]/20', label: 'HC VIP', desc: 'Perfeição total.' },
+        ];
+
+        const TREATMENT_TYPES = [
+            { id: 'hidratacao', label: 'Hidratar', val: 1 },
+            { id: 'nutricao', label: 'Nutrir', val: 2 },
+            { id: 'reconstrucao', label: 'Reconst.', val: 3 },
+            { id: 'detox', label: 'Detox', val: 4 },
+        ];
+
+        const SALON_INFO = {
+            'Corte': 'Remove pontas duplas.',
+            'Pintura': 'Altera a cor do fio.',
+            'Madeixas': 'Descoloração.',
+            'Escova': 'Alinhamento.',
+            'Hidratação Prof.': 'Reposição intensa.',
+            'Reconstrução': 'Injeção de massa.',
+            'Botox': 'Altera a estrutura.'
+        };
+
+        const STAT_PERIODS = [
+            { val: 'custom', label: 'Custom', icon: 'ph-calendar' },
+            { val: 'ontem', label: 'Ontem' },
+            { val: 7, label: '7 D' },
+            { val: 15, label: '15 D' },
+            { val: 30, label: '30 D' }
+        ];
+
+        const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+        const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+        const dateObjToStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const getTodayStr = () => dateObjToStr(new Date());
+        const addDaysStr = (dateStr, days) => {
+            const [y, m, d] = dateStr.split('-');
+            const date = new Date(y, m - 1, d);
+            date.setDate(date.getDate() + days);
+            return dateObjToStr(date);
+        };
+        const formatTime = (date) => `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+        const formatDateVisual = (dateStr) => {
+            if(!dateStr) return '';
+            const [y, m, d] = dateStr.split('-');
+            const date = new Date(y, m - 1, d);
+            return `${date.getDate()} ${MONTHS[date.getMonth()]} ${y}`;
+        };
+
+        const INITIAL_USERS_DB = {};
+
+        // COMPONENTES HABBO CLUB
+        const HCButton = ({ children, onClick, variant = 'gold', className = '', style, type="button" }) => {
+            const btnClass = variant === 'gold' ? 'hc-btn-gold' : 'hc-btn-dark';
+            return (
+                <button type={type} onClick={onClick} style={style} className={`px-4 py-3 rounded-lg font-bold flex items-center justify-center gap-2 ${btnClass} ${className}`}>
+                    {children}
+                </button>
+            );
+        };
+
+        const HCCard = ({ children, className = '', onClick, style, title, icon, rightAction }) => (
+            <div onClick={onClick} style={style} className={`hc-panel mb-4 flex flex-col ${onClick ? 'cursor-pointer hover:border-[#E5B13A] transition-colors' : ''} ${className}`}>
+                {title && (
+                    <div className="hc-header-bar flex justify-between items-center">
+                        <span className="flex items-center gap-2 text-sm font-pixel text-[#E5B13A]">
+                            {icon && <i className={`ph-bold ${icon} text-lg`}></i>} {title}
+                        </span>
+                        {rightAction ? rightAction : (onClick && <i className="ph-bold ph-caret-right text-[#E5B13A]"></i>)}
+                    </div>
+                )}
+                <div className="p-4">
+                    {children}
+                </div>
+            </div>
+        );
+
+        const HCBadge = ({ icon, color = 'text-[#E5B13A]', size = 'w-10 h-10', iconSize = 'text-xl' }) => (
+            <div className={`hc-badge ${size}`}>
+                <div className="hc-badge-inner">
+                    <i className={`ph-fill ${icon} ${color} ${iconSize}`}></i>
+                </div>
+            </div>
+        );
+
+        function App() {
+            const [notifications, setNotifications] = useState([]);
+            
+            const addNotification = (msg, isError = false) => {
+                const id = Date.now();
+                setNotifications(prev => [...prev, { id, msg, isError }]);
+                setTimeout(() => setNotifications(prev => prev.filter(n => n.id !== id)), 6000);
+            };
+
+            const [user, setUser] = useState(null);
+            
+            useEffect(() => {
+                const initAuth = async () => {
+                    try {
+                        if (typeof window !== 'undefined' && window.__initial_auth_token) {
+                            await signInWithCustomToken(auth, window.__initial_auth_token);
+                        } else {
+                            await signInAnonymously(auth);
+                        }
+                    } catch (error) {
+                        addNotification("Erro na receção VIP.", true);
+                    }
+                };
+                initAuth();
+                const unsubscribe = onAuthStateChanged(auth, setUser);
+                return () => unsubscribe();
+            }, []);
+
+            const [usersDb, setUsersDb] = useState(INITIAL_USERS_DB);
+            const [currentUsername, setCurrentUsername] = useState(null);
+
+            const [authStep, setAuthStep] = useState('auth'); 
+            const [isLoginFlow, setIsLoginFlow] = useState(true);
+            const [userName, setUserName] = useState('');
+            const [isEditingName, setIsEditingName] = useState(false);
+            const [editNameInput, setEditNameInput] = useState('');
+
+            const [usernameInput, setUsernameInput] = useState('');
+            const [passwordInput, setPasswordInput] = useState('');
+            const [securityAnswerInput, setSecurityAnswerInput] = useState('');
+
+            const [showTutorial, setShowTutorial] = useState(false);
+            
+            const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+            const [settingsStep, setSettingsStep] = useState('menu'); 
+            const [editSettingsUsernameInput, setEditSettingsUsernameInput] = useState('');
+            const [editPasswordInput, setEditPasswordInput] = useState('');
+
+            const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+            const TABS_ORDER = ['home', 'calendar', 'stats'];
+            const [activeTab, setActiveTab] = useState('home');
+            
+            const [realTodayStr, setRealTodayStr] = useState(getTodayStr());
+            const [activeDateStr, setActiveDateStr] = useState(getTodayStr()); 
+            
+            useEffect(() => {
+                const interval = setInterval(() => {
+                    const nowStr = getTodayStr();
+                    if (nowStr !== realTodayStr) {
+                        setRealTodayStr(nowStr);
+                        if (activeDateStr === realTodayStr || activeDateStr === '') setActiveDateStr(nowStr);
+                    }
+                }, 60000);
+                return () => clearInterval(interval);
+            }, [realTodayStr, activeDateStr]);
+            
+            const [activeStatModal, setActiveStatModal] = useState(null);
+            
+            const [logs, setLogs] = useState({});
+            const [products, setProducts] = useState([]);
+
+            const [extraInput, setExtraInput] = useState({ type: '', duration: '' });
+            const [salonInput, setSalonInput] = useState({ procedures: [], mood: 'perfeito' });
+
+            const [isAddingProduct, setIsAddingProduct] = useState(false);
+            const [newProductInput, setNewProductInput] = useState({ name: '', time: '08:00' });
+            
+            const [statsPeriod, setStatsPeriod] = useState('ontem');
+            const [viewingMonth, setViewingMonth] = useState(new Date());
+            const [selectedHistoryDate, setSelectedHistoryDate] = useState(getTodayStr());
+
+            const [isCustomDateOpen, setIsCustomDateOpen] = useState(false);
+            const [customStart, setCustomStart] = useState(addDaysStr(getTodayStr(), -7));
+            const [customEnd, setCustomEnd] = useState(getTodayStr());
+
+            const scrollToTop = () => {
+                document.querySelectorAll('.smooth-scroll').forEach(el => el.scrollTo({ top: 0, behavior: 'smooth' }));
+            };
+
+            useEffect(() => {
+                if (!user) return;
+                try {
+                    const usersRef = collection(db, 'artifacts', appId, 'public', 'data', 'users');
+                    const unsubscribe = onSnapshot(usersRef, (snapshot) => {
+                        const dbUsers = {};
+                        snapshot.forEach(doc => { dbUsers[doc.id] = doc.data(); });
+                        setUsersDb(prev => ({ ...INITIAL_USERS_DB, ...dbUsers }));
+                    }, (error) => {});
+                    return () => unsubscribe();
+                } catch (e) {}
+            }, [user]);
+
+            useEffect(() => {
+                if (currentUsername && authStep === 'app' && user) {
+                    setUsersDb(prev => ({ ...prev, [currentUsername]: { ...prev[currentUsername], logs, products } }));
+                    const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUsername);
+                    setDoc(userRef, { logs, products }, { merge: true }).catch(err => {});
+                }
+            }, [logs, products, currentUsername, authStep, user]);
+
+            const getSafeDayLog = (dateStr) => {
+                const log = logs[dateStr] || {};
+                return {
+                    status: log.status || [], washed: log.washed || false,
+                    treatment: log.treatment || { minutes: 0, type: '' },
+                    routine: log.routine || {}, heat: log.heat || { active: false, protectant: false },
+                    salon: log.salon || null, extras: log.extras || []
+                };
+            };
+
+            const dayLog = getSafeDayLog(activeDateStr);
+
+            const updateActiveLog = (key, value) => {
+                setLogs(prev => {
+                    const safeLog = getSafeDayLog(activeDateStr);
+                    return { ...prev, [activeDateStr]: { ...safeLog, [key]: value } };
+                });
+            };
+
+            const handleStatusSelect = (s) => {
+                updateActiveLog('status', [...dayLog.status, {time: formatTime(new Date()), status: s.id}]);
+            };
+
+            const handleAuthSubmit = () => {
+                if (!usernameInput || !passwordInput) return addNotification("Credenciais em falta!", true);
+                const userKey = usernameInput.toLowerCase().trim();
+                if (isLoginFlow) {
+                    const userAccount = usersDb[userKey];
+                    if (userAccount && userAccount.password === passwordInput) {
+                        setCurrentUsername(userKey); setUserName(userAccount.name); setLogs(userAccount.logs || {}); 
+                        setProducts(userAccount.products || []); setActiveDateStr(getTodayStr()); setSelectedHistoryDate(getTodayStr()); 
+                        setAuthStep('app'); setActiveTab('home'); setStatsPeriod('ontem'); setRefreshTrigger(p=>p+1);
+                    } else addNotification("Acesso HC Negado!", true);
+                } else {
+                    if (usersDb[userKey]) return addNotification("Sócio já registado!", true);
+                    setLogs({}); setProducts([]); setSecurityAnswerInput(''); setAuthStep('onboarding'); setRefreshTrigger(p=>p+1);
+                }
+            };
+
+            const handleOnboardingSubmit = async () => {
+                if (!userName.trim() || !securityAnswerInput.trim()) return addNotification("Preencha todos os campos VIP!", true);
+                if (!user) return addNotification("A aguardar ligação ao hotel...", true);
+                
+                const userKey = usernameInput.toLowerCase().trim();
+                const newUser = { password: passwordInput, name: userName.trim(), securityAnswer: securityAnswerInput.toLowerCase().trim(), logs: {}, products: [] };
+                setUsersDb(prev => ({ ...prev, [userKey]: newUser }));
+                
+                try {
+                    const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', userKey);
+                    await setDoc(userRef, newUser);
+                    addNotification("Distintivo HC Atribuído!");
+                    setCurrentUsername(userKey); setAuthStep('app'); setActiveTab('home'); setStatsPeriod('ontem'); setActiveDateStr(getTodayStr()); setSelectedHistoryDate(getTodayStr()); setRefreshTrigger(p=>p+1); 
+                } catch (e) { addNotification(`Erro de gravação.`, true); }
+            };
+
+            const handleRecoverySubmit = () => {
+                if (!usernameInput || !securityAnswerInput) return;
+                const userKey = usernameInput.toLowerCase().trim();
+                const userAccount = usersDb[userKey];
+                if (userAccount && userAccount.securityAnswer === securityAnswerInput.toLowerCase().trim()) {
+                    addNotification(`Chave: ${userAccount.password}`);
+                    setTimeout(() => { setAuthStep('auth'); setRefreshTrigger(p=>p+1); }, 4000); 
+                } else addNotification("Resposta Incorreta.", true);
+            };
+
+            const handleLogout = () => {
+                setAuthStep('auth'); setIsLoginFlow(true); setCurrentUsername(null); setUserName('');
+                setUsernameInput(''); setPasswordInput(''); setSecurityAnswerInput('');
+                setLogs({}); setProducts([]); setIsSettingsOpen(false); setRefreshTrigger(p=>p+1);
+            };
+
+            const handleSaveName = async () => {
+                if(editNameInput.trim()) {
+                    const newName = editNameInput.trim();
+                    setUserName(newName);
+                    if (user) {
+                        try {
+                            const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUsername);
+                            await setDoc(userRef, { name: newName }, { merge: true });
+                        } catch(e) {}
+                    }
+                }
+                setIsEditingName(false);
+            };
+
+            const handleSaveSetting = async (type) => {
+                if (type === 'username') {
+                    const newUsername = editSettingsUsernameInput.trim().toLowerCase();
+                    if (!newUsername || newUsername === currentUsername) return setIsSettingsOpen(false);
+                    if (usersDb[newUsername]) return addNotification("ID indisponível.", true);
+
+                    const userData = usersDb[currentUsername];
+                    setUsersDb(prev => {
+                        const newDb = { ...prev };
+                        newDb[newUsername] = userData;
+                        delete newDb[currentUsername];
+                        return newDb;
+                    });
+                    setCurrentUsername(newUsername);
+
+                    if (user) {
+                        try {
+                            const newRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', newUsername);
+                            await setDoc(newRef, userData);
+                            const oldRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUsername);
+                            await deleteDoc(oldRef);
+                            addNotification("ID HC Alterado!");
+                        } catch(e) {}
+                    }
+                } else if (type === 'password') {
+                    const newPassword = editPasswordInput.trim();
+                    if (!newPassword || newPassword === usersDb[currentUsername].password) return setIsSettingsOpen(false);
+
+                    setUsersDb(prev => ({ ...prev, [currentUsername]: { ...prev[currentUsername], password: newPassword } }));
+                    if (user) {
+                        try {
+                            const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUsername);
+                            await setDoc(userRef, { password: newPassword }, { merge: true });
+                            addNotification("Chave Alterada!");
+                        } catch(e) {}
+                    }
+                }
+                setIsSettingsOpen(false);
+            };
+
+            const handleNavMenuClick = (tab) => {
+                setActiveTab(tab);
+                scrollToTop();
+                if (tab === 'stats') setStatsPeriod('ontem');
+                if (activeDateStr !== realTodayStr) setActiveDateStr(realTodayStr);
+                if (selectedHistoryDate !== realTodayStr) setSelectedHistoryDate(realTodayStr);
+            };
+
+            const activeIndex = TABS_ORDER.indexOf(activeTab);
+
+            const handleAddProduct = () => {
+                if (newProductInput.name) {
+                    const newProd = { id: Date.now().toString(), name: newProductInput.name, time: newProductInput.time, createdAt: activeDateStr };
+                    setProducts([...products, newProd]); setNewProductInput({ name: '', time: '08:00' }); setIsAddingProduct(false);
+                }
+            };
+
+            const toggleSalonProcedure = (proc) => {
+                setSalonInput(prev => {
+                    const arr = prev.procedures || [];
+                    if (arr.includes(proc)) return { ...prev, procedures: arr.filter(p => p !== proc) };
+                    return { ...prev, procedures: [...arr, proc] };
+                });
+            };
+
+            const stats = useMemo(() => {
+                let treatUses = 0, productUsed = 0, productTotal = 0, heatDays = 0, protectedDays = 0, totalSalon = 0, totalExtrasMins = 0, totalWashes = 0; 
+                let countCorte = 0, countCor = 0, countEscova = 0, countReconstrucao = 0;
+                const statusCounts = {}, salonMoodCounts = {}, maskTypeCounts = {};
+
+                let datesToCheck = [];
+                if (statsPeriod === 'ontem') datesToCheck.push(addDaysStr(getTodayStr(), -1));
+                else if (typeof statsPeriod === 'number') { for (let i = 0; i < statsPeriod; i++) datesToCheck.push(addDaysStr(getTodayStr(), -i)); }
+                else if (statsPeriod === 'custom') {
+                    let curr = new Date(customStart), end = new Date(customEnd);
+                    while (curr <= end) { datesToCheck.push(dateObjToStr(curr)); curr.setDate(curr.getDate() + 1); }
+                }
+
+                datesToCheck.forEach(dateStr => {
+                    const l = logs[dateStr];
+                    const activeProds = products.filter(p => (!p.createdAt || p.createdAt <= dateStr) && (!p.archivedAt || p.archivedAt > dateStr));
+                    
+                    if (l) {
+                        if (l.washed) totalWashes++;
+                        if (l.treatment?.minutes) treatUses++;
+                        productTotal += activeProds.length;
+                        activeProds.forEach(p => { if (l.routine?.[p.id]) productUsed++; });
+                        if (l.heat?.active) { heatDays++; if (l.heat.protectant) protectedDays++; }
+                        l.extras?.forEach(ex => { totalExtrasMins += ex.duration; });
+                        if (l.salon?.procedures) {
+                            totalSalon++;
+                            if (l.salon.mood) salonMoodCounts[l.salon.mood] = (salonMoodCounts[l.salon.mood] || 0) + 1;
+                        }
+                        l.status?.forEach(m => { statusCounts[m.status] = (statusCounts[m.status] || 0) + 1; });
+                    }
+                });
+
+                const routineAdherence = productTotal === 0 ? null : Math.round((productUsed / productTotal) * 100);
+                const topStatusId = Object.keys(statusCounts).sort((a,b) => statusCounts[b] - statusCounts[a])[0];
+                const topStatus = HAIR_STATUS.find(m => m.id === topStatusId) || HAIR_STATUS.find(m => m.id === 'normal'); 
+                const topSalonMoodId = Object.keys(salonMoodCounts).sort((a,b) => salonMoodCounts[b] - salonMoodCounts[a])[0];
+                const topSalonMood = HAIR_STATUS.find(m => m.id === topSalonMoodId) || null;
+
+                return { treatUses, routineAdherence, heatDays, protectedDays, totalSalon, totalExtrasMins, totalWashes, topStatus, topSalonMood, daysCount: datesToCheck.length };
+            }, [statsPeriod, logs, products, customStart, customEnd]);
+
+            const currentYear = viewingMonth.getFullYear();
+            const currentMonthIndex = viewingMonth.getMonth();
+            const daysInMonth = new Date(currentYear, currentMonthIndex + 1, 0).getDate();
+            const firstDayOfWeek = new Date(currentYear, currentMonthIndex, 1).getDay();
+            const blanks = Array.from({ length: firstDayOfWeek }, (_, i) => i);
+            const monthDays = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+
+            const activeProductsForDiary = products.filter(p => (!p.createdAt || p.createdAt <= activeDateStr) && (!p.archivedAt || p.archivedAt > activeDateStr));
+
+            if (authStep === 'auth' || authStep === 'onboarding' || authStep === 'recovery') {
+                return (
+                    <div className="min-h-[100dvh] w-full flex items-center justify-center p-4">
+                        <div key={`auth-${refreshTrigger}`} className="max-w-[360px] w-full hc-panel flex flex-col relative overflow-hidden">
+                            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#E5B13A] to-transparent opacity-50"></div>
+                            
+                            <div className="p-8 flex flex-col items-center text-center">
+                                <HCBadge icon="ph-crown" size="w-16 h-16" iconSize="text-3xl" />
+                                <h1 className="text-2xl font-pixel text-[#E5B13A] mt-4 mb-1">Habbo Club</h1>
+                                <p className="text-xs text-gray-400 mb-8 uppercase tracking-widest">Acesso Exclusivo</p>
+                                
+                                {authStep === 'auth' && (
+                                    <div className="w-full space-y-4 animate-in">
+                                        <div className="flex w-full gap-2 mb-6 bg-black/30 p-1 rounded-lg">
+                                            <button onClick={() => { setIsLoginFlow(true); setUsernameInput(''); setPasswordInput(''); }} className={`flex-1 text-xs py-2 rounded-md font-bold uppercase transition-colors ${isLoginFlow ? 'bg-[#E5B13A] text-black' : 'text-gray-400 hover:text-white'}`}>Entrar</button>
+                                            <button onClick={() => { setIsLoginFlow(false); setUsernameInput(''); setPasswordInput(''); }} className={`flex-1 text-xs py-2 rounded-md font-bold uppercase transition-colors ${!isLoginFlow ? 'bg-[#E5B13A] text-black' : 'text-gray-400 hover:text-white'}`}>Sócio Novo</button>
+                                        </div>
+                                        
+                                        <div className="text-left">
+                                            <label className="text-[10px] text-gray-400 uppercase tracking-widest mb-1 block">ID Habbo:</label>
+                                            <div className="relative">
+                                                <i className="ph-fill ph-user absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                                                <input type="text" value={usernameInput} onChange={e => setUsernameInput(e.target.value)} className="w-full hc-input pl-9" placeholder="Nome" />
+                                            </div>
+                                        </div>
+                                        <div className="text-left">
+                                            <label className="text-[10px] text-gray-400 uppercase tracking-widest mb-1 block">Chave de Acesso:</label>
+                                            <div className="relative">
+                                                <i className="ph-fill ph-lock-key absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                                                <input type="password" value={passwordInput} onChange={e => setPasswordInput(e.target.value)} className="w-full hc-input pl-9" placeholder="******" />
+                                            </div>
+                                        </div>
+                                        
+                                        <HCButton onClick={handleAuthSubmit} variant="gold" className="w-full mt-6 py-3">
+                                            {isLoginFlow ? 'Entrar no Hotel' : 'Comprar HC'}
+                                        </HCButton>
+                                        
+                                        {isLoginFlow && (
+                                            <button onClick={() => setAuthStep('recovery')} className="text-[10px] uppercase text-[#E5B13A] opacity-70 hover:opacity-100 mt-4 block mx-auto">
+                                                Esqueci a minha chave
+                                            </button>
+                                        )}
+                                    </div>
+                                )}
+
+                                {authStep === 'onboarding' && (
+                                    <div className="w-full animate-in text-left space-y-4">
+                                        <div>
+                                            <label className="text-[10px] text-gray-400 uppercase tracking-widest mb-1 block">Nome do Avatar:</label>
+                                            <input type="text" value={userName} onChange={e => setUserName(e.target.value)} className="w-full hc-input" />
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] text-gray-400 uppercase tracking-widest mb-1 block">Nome da sua Avó (Segurança):</label>
+                                            <input type="text" value={securityAnswerInput} onChange={e => setSecurityAnswerInput(e.target.value)} className="w-full hc-input" />
+                                        </div>
+                                        <HCButton onClick={handleOnboardingSubmit} variant="gold" className="w-full mt-6 py-3">Finalizar Inscrição</HCButton>
+                                    </div>
+                                )}
+
+                                {authStep === 'recovery' && (
+                                    <div className="w-full animate-in text-left space-y-4 mt-2">
+                                        <button onClick={() => setAuthStep('auth')} className="text-[10px] uppercase text-gray-400 hover:text-white mb-4 block">&lt; Voltar para a entrada</button>
+                                        <div>
+                                            <label className="text-[10px] text-gray-400 uppercase tracking-widest mb-1 block">ID Habbo:</label>
+                                            <input type="text" value={usernameInput} onChange={e => setUsernameInput(e.target.value)} className="w-full hc-input" />
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] text-gray-400 uppercase tracking-widest mb-1 block">Qual o nome da sua avó?</label>
+                                            <input type="text" value={securityAnswerInput} onChange={e => setSecurityAnswerInput(e.target.value)} className="w-full hc-input" />
+                                        </div>
+                                        <HCButton onClick={handleRecoverySubmit} variant="gold" className="w-full mt-6 py-3">Verificar</HCButton>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                        
+                        <div className="absolute top-4 w-full px-4 z-50 flex flex-col gap-2 pointer-events-none max-w-md mx-auto">
+                            {notifications.map(n => (
+                                <div key={n.id} className={`p-3 rounded-lg flex items-center shadow-lg pointer-events-auto animate-in border ${n.isError ? 'bg-[#3A1414] border-[#8B2E2E]' : 'bg-[#1E2E1E] border-[#3B533F]'}`}>
+                                    <i className={`ph-fill ${n.isError ? 'ph-warning-circle text-[#8B2E2E]' : 'ph-check-circle text-[#E5B13A]'} mr-3 text-xl`}></i>
+                                    <p className="font-bold text-sm text-white">{n.msg}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="h-[100dvh] w-full overflow-hidden relative pb-[70px]">
+                    
+                    {/* OVERLAYS E MODAIS VIP */}
+                    {isSettingsOpen && (
+                        <div className="absolute inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+                            <div className="w-full max-w-[320px] hc-panel animate-in">
+                                <div className="hc-header-bar flex justify-between">
+                                    <span className="font-pixel text-[#E5B13A]">Ajustes HC</span>
+                                    <button onClick={() => setIsSettingsOpen(false)} className="text-gray-400 hover:text-white"><i className="ph-bold ph-x"></i></button>
+                                </div>
+                                <div className="p-5 space-y-3">
+                                    {settingsStep === 'menu' && (
+                                        <>
+                                            <HCButton onClick={() => setSettingsStep('username')} variant="dark" className="w-full justify-start text-sm"><i className="ph-fill ph-user text-lg"></i> Mudar ID</HCButton>
+                                            <HCButton onClick={() => setSettingsStep('password')} variant="dark" className="w-full justify-start text-sm"><i className="ph-fill ph-lock-key text-lg"></i> Mudar Chave</HCButton>
+                                            <div className="h-px w-full bg-white/10 my-4"></div>
+                                            <HCButton onClick={handleLogout} variant="dark" className="w-full justify-start text-sm text-red-400 border-red-900/50"><i className="ph-fill ph-sign-out text-lg"></i> Sair do Hotel</HCButton>
+                                        </>
+                                    )}
+                                    {settingsStep === 'username' && (
+                                        <div className="animate-in">
+                                            <label className="text-[10px] uppercase tracking-widest text-gray-400 mb-1 block">Novo ID de Login:</label>
+                                            <input type="text" value={editSettingsUsernameInput} onChange={e => setEditSettingsUsernameInput(e.target.value)} className="w-full hc-input mb-4" />
+                                            <div className="flex gap-2">
+                                                <HCButton onClick={() => setSettingsStep('menu')} variant="dark" className="flex-1 text-xs">Voltar</HCButton>
+                                                <HCButton onClick={() => handleSaveSetting('username')} variant="gold" className="flex-1 text-xs">Salvar</HCButton>
+                                            </div>
+                                        </div>
+                                    )}
+                                    {settingsStep === 'password' && (
+                                        <div className="animate-in">
+                                            <label className="text-[10px] uppercase tracking-widest text-gray-400 mb-1 block">Nova Senha:</label>
+                                            <input type="text" value={editPasswordInput} onChange={e => setEditPasswordInput(e.target.value)} className="w-full hc-input mb-4" />
+                                            <div className="flex gap-2">
+                                                <HCButton onClick={() => setSettingsStep('menu')} variant="dark" className="flex-1 text-xs">Voltar</HCButton>
+                                                <HCButton onClick={() => handleSaveSetting('password')} variant="gold" className="flex-1 text-xs">Salvar</HCButton>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {isCustomDateOpen && (
+                        <div className="absolute inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+                            <div className="w-full max-w-[320px] hc-panel animate-in">
+                                <div className="hc-header-bar flex justify-between">
+                                    <span className="font-pixel text-[#E5B13A]">Período Custom</span>
+                                    <button onClick={() => setIsCustomDateOpen(false)} className="text-gray-400 hover:text-white"><i className="ph-bold ph-x"></i></button>
+                                </div>
+                                <div className="p-5 space-y-4">
+                                    <div><label className="text-[10px] uppercase tracking-widest text-gray-400 mb-1 block">De:</label><input type="date" value={customStart} onChange={e => setCustomStart(e.target.value)} className="w-full hc-input" /></div>
+                                    <div><label className="text-[10px] uppercase tracking-widest text-gray-400 mb-1 block">Até:</label><input type="date" value={customEnd} onChange={e => setCustomEnd(e.target.value)} className="w-full hc-input" /></div>
+                                    <HCButton onClick={() => { setStatsPeriod('custom'); setIsCustomDateOpen(false); }} variant="gold" className="w-full">Filtrar Dados</HCButton>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {showTutorial && (
+                        <div className="absolute inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+                            <div className="w-full max-w-[340px] hc-panel animate-in flex flex-col max-h-[80vh]">
+                                <div className="hc-header-bar flex justify-between shrink-0">
+                                    <span className="font-pixel text-[#E5B13A]">Dicionário do Fio</span>
+                                    <button onClick={() => setShowTutorial(false)} className="text-gray-400 hover:text-white"><i className="ph-bold ph-x"></i></button>
+                                </div>
+                                <div className="p-4 space-y-3 overflow-y-auto">
+                                    {HAIR_STATUS.map(s => (
+                                        <div key={s.id} className="flex items-start gap-3 p-3 bg-black/30 rounded-lg border border-white/5">
+                                            <HCBadge icon={s.icon} color={s.color} size="w-10 h-10 shrink-0" iconSize="text-xl" />
+                                            <div>
+                                                <h4 className="font-bold text-sm uppercase tracking-wider text-white mb-1">{s.label}</h4>
+                                                <p className="text-xs text-gray-400 leading-relaxed">{s.desc}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="p-4 border-t border-white/10 shrink-0">
+                                    <HCButton onClick={() => setShowTutorial(false)} variant="gold" className="w-full">Entendido</HCButton>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {activeStatModal && (
+                        <div className="absolute inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+                            <div className="w-full max-w-[300px] hc-panel animate-in">
+                                <div className="hc-header-bar flex justify-between">
+                                    <span className="font-pixel text-[#E5B13A] truncate">{activeStatModal.title}</span>
+                                    <button onClick={() => setActiveStatModal(null)} className="text-gray-400 hover:text-white"><i className="ph-bold ph-x"></i></button>
+                                </div>
+                                <div className="p-8 text-center flex flex-col items-center">
+                                    <HCBadge icon={activeStatModal.icon} color={activeStatModal.iconColor} size="w-20 h-20 mb-6" iconSize="text-4xl" />
+                                    <p className="text-3xl font-bold mb-6 text-white">{activeStatModal.value}</p>
+                                    <HCButton onClick={() => setActiveStatModal(null)} variant="dark" className="w-full text-xs">Fechar Info</HCButton>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="absolute top-4 w-full px-4 z-50 flex flex-col gap-2 pointer-events-none max-w-md mx-auto left-1/2 -translate-x-1/2">
+                        {notifications.map(n => (
+                            <div key={n.id} className={`p-3 rounded-lg flex items-center shadow-lg pointer-events-auto animate-in border ${n.isError ? 'bg-[#3A1414] border-[#8B2E2E]' : 'bg-[#1E2E1E] border-[#3B533F]'}`}>
+                                <i className={`ph-fill ${n.isError ? 'ph-warning-circle text-[#8B2E2E]' : 'ph-check-circle text-[#E5B13A]'} mr-3 text-xl`}></i>
+                                <p className="font-bold text-sm text-white">{n.msg}</p>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* CONTEÚDO PRINCIPAL COM SCROLL */}
+                    <div className="max-w-md mx-auto h-full relative flex flex-col overflow-hidden">
+                        
+                        {/* HEADER GLOBAL VIP */}
+                        <div className="w-full px-4 pt-6 pb-4 flex justify-between items-end shrink-0 z-10">
+                            <div>
+                                <div className="flex items-center gap-2 mb-1">
+                                    <HCBadge icon="ph-crown" size="w-6 h-6" iconSize="text-sm" />
+                                    <p className="text-[10px] text-[#E5B13A] font-bold uppercase tracking-widest">VIP Lounge</p>
+                                </div>
+                                {isEditingName && activeDateStr === realTodayStr ? (
+                                    <div className="flex items-center gap-2">
+                                        <input autoFocus value={editNameInput} onChange={e => setEditNameInput(e.target.value)} className="bg-black/50 text-white px-2 py-1 rounded border border-[#E5B13A] w-32 text-xl font-bold" />
+                                        <button onClick={handleSaveName} className="text-green-400 bg-black/50 p-1.5 rounded hover:bg-black"><i className="ph-bold ph-check"></i></button>
+                                    </div>
+                                ) : (
+                                    <h1 className="text-2xl font-pixel text-white flex items-center gap-2">
+                                        {activeDateStr === realTodayStr ? (
+                                            <>{userName} <button onClick={() => { setEditNameInput(userName); setIsEditingName(true); }} className="text-xs text-gray-500 hover:text-[#E5B13A]"><i className="ph-fill ph-pencil-simple"></i></button></>
+                                        ) : 'Registo Antigo'}
+                                    </h1>
+                                )}
+                                <p className="text-xs text-gray-400 mt-1 uppercase tracking-wider">{formatDateVisual(activeDateStr)}</p>
+                            </div>
+                            <div className="flex gap-2">
+                                {activeDateStr !== realTodayStr && (<button onClick={() => setActiveDateStr(realTodayStr)} className="w-10 h-10 rounded-full bg-black/50 border border-white/10 text-white hover:border-[#E5B13A] flex items-center justify-center"><i className="ph-bold ph-clock-counter-clockwise text-lg"></i></button>)}
+                                <button onClick={() => setShowTutorial(true)} className="w-10 h-10 rounded-full bg-black/50 border border-white/10 text-[#E5B13A] hover:border-[#E5B13A] flex items-center justify-center"><i className="ph-bold ph-info text-xl"></i></button>
+                            </div>
+                        </div>
+
+                        <div className="flex-1 w-full relative overflow-hidden">
+                            <div className="w-[300%] h-full flex flex-nowrap transition-transform duration-300 cubic-bezier(0.25, 1, 0.5, 1)" style={{ transform: `translateX(-${activeIndex * (100 / 3)}%)` }}>
+                                
+                                {/* --- ABA: DIÁRIO (Móbiliário) --- */}
+                                <div className="w-1/3 h-full overflow-y-auto smooth-scroll px-4 pb-20">
+                                    <div key={`home-${refreshTrigger}`} className="space-y-4 pt-2">
+                                        
+                                        <HCCard title="Estado do Fio" icon="ph-sparkle" className="cascade-item">
+                                            <div className="flex flex-wrap justify-center gap-3 mb-4">
+                                                {HAIR_STATUS.map(s => (
+                                                    <button type="button" key={s.id} onClick={() => handleStatusSelect(s)} className={`w-[4.5rem] h-[4.5rem] rounded-xl flex flex-col items-center justify-center gap-1 bg-black/40 border border-white/10 hover:border-[#E5B13A] transition-all hover:-translate-y-1 ${s.color}`}>
+                                                        <i className={`ph-fill ${s.icon} text-3xl`}></i>
+                                                        <span className="text-[9px] font-bold uppercase">{s.label}</span>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            {dayLog.status.length > 0 && (
+                                                <div className="flex flex-wrap gap-2 pt-3 border-t border-white/10">
+                                                    {dayLog.status.map((s, i) => { 
+                                                        const statusData = HAIR_STATUS.find(x => x.id === s.status); 
+                                                        return (
+                                                            <div key={i} className={`flex items-center gap-1.5 ${statusData.bg} ${statusData.color} px-2.5 py-1.5 rounded-lg text-xs font-bold border border-white/5`}>
+                                                                <i className={`ph-fill ${statusData.icon}`}></i>
+                                                                <span>{s.time}</span>
+                                                                <button onClick={() => updateActiveLog('status', dayLog.status.filter((_, idx) => idx !== i))} className="ml-1 opacity-60 hover:opacity-100"><i className="ph-bold ph-x"></i></button>
+                                                            </div>
+                                                        ); 
+                                                    })}
+                                                </div>
+                                            )}
+                                        </HCCard>
+
+                                        <HCCard className={`cascade-item !p-0 ${dayLog.washed ? 'border-[#3B533F] bg-[#3B533F]/20' : ''}`}>
+                                            <button onClick={() => updateActiveLog('washed', !dayLog.washed)} className="w-full flex justify-between items-center p-4 text-left">
+                                                <span className={`font-bold text-sm flex items-center gap-3 ${dayLog.washed ? 'text-green-400' : 'text-gray-300'}`}>
+                                                    <div className={`p-2 rounded-lg ${dayLog.washed ? 'bg-green-400/20' : 'bg-black/40'}`}><i className="ph-fill ph-drop text-xl"></i></div>
+                                                    Lavou a cabeça hoje?
+                                                </span>
+                                                <div className={`w-6 h-6 rounded-md border-2 flex items-center justify-center transition-colors ${dayLog.washed ? 'bg-green-500 border-green-500' : 'border-gray-500 bg-black/40'}`}>
+                                                    {dayLog.washed && <i className="ph-bold ph-check text-white text-sm"></i>}
+                                                </div>
+                                            </button>
+                                        </HCCard>
+
+                                        <HCCard title="Inventário (Diário)" icon="ph-backpack" className="cascade-item" rightAction={
+                                            <button onClick={() => setIsAddingProduct(!isAddingProduct)} className="text-[#E5B13A] hover:text-white bg-black/40 w-7 h-7 rounded flex items-center justify-center border border-[#E5B13A]/30"><i className={`ph-bold ${isAddingProduct ? 'ph-x' : 'ph-plus'}`}></i></button>
+                                        }>
+                                            {isAddingProduct && (
+                                                <div className="bg-black/40 p-3 rounded-xl border border-white/10 mb-4 animate-in">
+                                                    <div className="flex gap-2 mb-3">
+                                                        <input placeholder="Nome Produto" value={newProductInput.name} onChange={e => setNewProductInput({...newProductInput, name: e.target.value})} className="flex-1 hc-input text-sm" />
+                                                        <input type="time" value={newProductInput.time} onChange={e => setNewProductInput({...newProductInput, time: e.target.value})} className="w-24 hc-input text-center text-sm" />
+                                                    </div>
+                                                    <HCButton onClick={handleAddProduct} variant="dark" className="w-full py-2 text-xs">Guardar no Inventário</HCButton>
+                                                </div>
+                                            )}
+                                            <div className="space-y-2">
+                                                {activeProductsForDiary.length === 0 && !isAddingProduct && <p className="text-xs text-gray-500 text-center py-2">Mala vazia.</p>}
+                                                {activeProductsForDiary.map(prod => {
+                                                    const isUsed = dayLog.routine?.[prod.id];
+                                                    return (
+                                                        <div key={prod.id} className={`flex items-center justify-between p-3 rounded-xl border ${isUsed ? 'bg-[#3B533F]/30 border-[#3B533F]' : 'bg-black/30 border-white/5'}`}>
+                                                            <div className="flex items-center gap-3">
+                                                                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isUsed ? 'bg-[#3B533F]/50 text-green-400' : 'bg-white/5 text-gray-500'}`}><i className="ph-fill ph-flask"></i></div>
+                                                                <div>
+                                                                    <p className={`font-bold text-sm leading-tight ${isUsed ? 'text-white' : 'text-gray-300'}`}>{prod.name}</p>
+                                                                    <p className="text-[10px] text-gray-500 font-bold uppercase">{prod.time}</p>
+                                                                </div>
+                                                            </div>
+                                                            <button onClick={() => { const r = {...(dayLog.routine || {})}; r[prod.id] = !r[prod.id]; updateActiveLog('routine', r); }} className={`w-8 h-8 rounded-lg border-2 flex items-center justify-center transition-colors ${isUsed ? 'bg-green-500 border-green-500 text-white' : 'border-gray-600 text-transparent hover:border-gray-400'}`}>
+                                                                <i className="ph-bold ph-check text-sm"></i>
+                                                            </button>
+                                                        </div>
+                                                    )
+                                                })}
+                                            </div>
+                                        </HCCard>
+
+                                        <HCCard title="Catálogo (Máscaras)" icon="ph-magic-wand" className="cascade-item">
+                                            <div className="mb-5 bg-black/30 p-4 rounded-xl border border-white/5">
+                                                <div className="flex justify-between items-end mb-2">
+                                                    <label className="text-[10px] uppercase font-bold text-gray-400 tracking-widest">Tempo Aplicado</label>
+                                                    <span className="text-[#E5B13A] font-bold text-lg leading-none">{dayLog.treatment?.minutes || 0} <span className="text-[10px]">MIN</span></span>
+                                                </div>
+                                                <input type="range" min="0" max="60" step="5" value={dayLog.treatment?.minutes || 0} onChange={(e) => updateActiveLog('treatment', { minutes: parseInt(e.target.value), type: dayLog.treatment?.type })} className="w-full accent-[#E5B13A]" />
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-2">
+                                                {TREATMENT_TYPES.map(q => (
+                                                    <button type="button" key={q.id} onClick={() => updateActiveLog('treatment', { minutes: dayLog.treatment?.minutes || 0, type: dayLog.treatment?.type === q.id ? '' : q.id })} className={`py-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-all border ${dayLog.treatment?.type === q.id ? 'bg-[#E5B13A] text-black border-[#E5B13A]' : 'bg-black/40 text-gray-400 border-white/5 hover:bg-black/60 hover:text-white'}`}>
+                                                        {q.label}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </HCCard>
+
+                                        <HCCard title="Equipamentos (Calor)" icon="ph-fire" className="cascade-item !p-0">
+                                            <div className="flex flex-col">
+                                                <button type="button" onClick={() => updateActiveLog('heat', { ...dayLog.heat, active: !dayLog.heat.active })} className={`flex items-center justify-between p-4 border-b border-white/10 text-left transition-colors ${dayLog.heat.active ? 'bg-orange-500/10' : ''}`}>
+                                                    <span className={`font-bold text-sm ${dayLog.heat.active ? 'text-orange-400' : 'text-gray-300'}`}>Secador ou Chapinha</span>
+                                                    <div className={`w-6 h-6 rounded-md border-2 flex items-center justify-center transition-colors ${dayLog.heat.active ? 'bg-orange-500 border-orange-500' : 'border-gray-500 bg-black/40'}`}>{dayLog.heat.active && <i className="ph-bold ph-check text-white"></i>}</div>
+                                                </button>
+                                                {dayLog.heat.active && (
+                                                    <div className="p-4 bg-black/20 animate-in">
+                                                        <button type="button" onClick={() => updateActiveLog('heat', { ...dayLog.heat, protectant: !dayLog.heat.protectant })} className={`w-full flex items-center justify-between p-3 rounded-xl border text-left transition-colors ${dayLog.heat.protectant ? 'bg-[#3B533F]/30 border-[#3B533F]' : 'bg-[#8B2E2E]/20 border-[#8B2E2E]/50'}`}>
+                                                            <span className={`font-bold text-sm ${dayLog.heat.protectant ? 'text-green-400' : 'text-red-400'}`}>Com Protetor Térmico?</span>
+                                                            <div className={`w-6 h-6 rounded-md border-2 flex items-center justify-center transition-colors ${dayLog.heat.protectant ? 'bg-green-500 border-green-500' : 'border-red-500/50 bg-black/40'}`}>{dayLog.heat.protectant && <i className="ph-bold ph-check text-white"></i>}</div>
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </HCCard>
+
+                                        <HCCard title="Visita ao Salão VIP" icon="ph-scissors" className="cascade-item">
+                                            {dayLog.salon ? (
+                                                <div className="bg-black/30 p-4 rounded-xl border border-white/10">
+                                                    <div className="flex flex-wrap gap-2 mb-4">
+                                                        {(Array.isArray(dayLog.salon.procedures) ? dayLog.salon.procedures : (dayLog.salon.procedures || '').split(', ').filter(Boolean)).map((p, idx) => (<div key={idx} className="bg-[#E5B13A]/20 text-[#E5B13A] px-3 py-1.5 rounded-md text-xs border border-[#E5B13A]/30 font-bold">{p}</div>))}
+                                                    </div>
+                                                    <div className="flex justify-between items-center border-t border-white/10 pt-3">
+                                                        <span className="text-xs uppercase font-bold text-gray-400 flex items-center gap-2">
+                                                            Resultado: <span className="text-white">{HAIR_STATUS.find(m => m.id === dayLog.salon.mood)?.label}</span>
+                                                        </span>
+                                                        <button onClick={() => updateActiveLog('salon', null)} className="text-red-400 hover:text-red-300 w-8 h-8 rounded-lg bg-red-400/10 flex items-center justify-center"><i className="ph-bold ph-trash"></i></button>
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <div className="space-y-4">
+                                                    <div className="flex flex-wrap gap-2 justify-center">
+                                                        {Object.keys(SALON_INFO).map(p => { 
+                                                            const isSelected = salonInput.procedures.includes(p); 
+                                                            return (
+                                                                <button type="button" key={p} onClick={() => toggleSalonProcedure(p)} className={`text-xs font-bold px-3 py-2 rounded-lg border transition-all ${isSelected ? 'bg-[#E5B13A] text-black border-[#E5B13A]' : 'bg-black/40 text-gray-400 border-white/10 hover:bg-black/60'}`}>
+                                                                    {p}
+                                                                </button>
+                                                            ) 
+                                                        })}
+                                                    </div>
+                                                    {salonInput.procedures.length > 0 && (
+                                                        <div className="bg-black/40 p-3 rounded-xl border border-white/5 animate-in">
+                                                            <label className="text-[10px] block text-center mb-3 uppercase font-bold tracking-widest text-gray-400">Avaliação do Resultado:</label>
+                                                            <div className="flex justify-between gap-1">
+                                                                {HAIR_STATUS.map(m => (
+                                                                    <button type="button" key={m.id} onClick={() => setSalonInput({...salonInput, mood: m.id})} className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${salonInput.mood === m.id ? m.bg + ' ' + m.color + ' scale-110 shadow-lg' : 'bg-black/50 text-gray-600 hover:text-gray-400'}`}>
+                                                                        <i className={`ph-fill ${m.icon} text-2xl`}></i>
+                                                                    </button>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                    <HCButton onClick={() => { if (salonInput.procedures.length > 0) { updateActiveLog('salon', salonInput); setSalonInput({ procedures: [], mood: 'perfeito' }); } }} variant="dark" className="w-full py-2">Confirmar Visita</HCButton>
+                                                </div>
+                                            )}
+                                        </HCCard>
+
+                                        <HCCard title="Cuidados Extra" icon="ph-hand-heart" className="cascade-item mb-6">
+                                            <div className="flex gap-2 mb-4">
+                                                <input placeholder="Ex: Massagem no couro" value={extraInput.type} onChange={e => setExtraInput({...extraInput, type: e.target.value})} className="flex-1 w-0 text-sm hc-input" />
+                                                <input type="number" placeholder="Min" value={extraInput.duration} onChange={e => setExtraInput({...extraInput, duration: e.target.value})} className="w-16 text-center text-sm hc-input" />
+                                                <button type="button" onClick={() => { if(extraInput.type && extraInput.duration) { updateActiveLog('extras', [...dayLog.extras, {type: extraInput.type, duration: parseInt(extraInput.duration)}]); setExtraInput({type:'',duration:''}); } }} className="w-10 rounded-lg bg-[#E5B13A] text-black font-bold flex items-center justify-center hover:bg-[#F9D976]"><i className="ph-bold ph-plus"></i></button>
+                                            </div>
+                                            {dayLog.extras?.length > 0 && (
+                                                <div className="space-y-2">
+                                                    {dayLog.extras.map((ex, i) => (
+                                                        <div key={i} className="flex justify-between items-center bg-black/30 p-3 rounded-lg border border-white/5 text-sm">
+                                                            <span className="font-bold text-gray-200">{ex.type}</span>
+                                                            <div className="flex items-center gap-3">
+                                                                <span className="text-[#E5B13A] font-bold">{ex.duration}m</span>
+                                                                <button type="button" onClick={() => updateActiveLog('extras', dayLog.extras.filter((_, idx) => idx !== i))} className="text-gray-500 hover:text-red-400"><i className="ph-bold ph-x"></i></button>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </HCCard>
+                                    </div>
+                                </div>
+
+                                {/* --- ABA: HISTÓRICO (Registo) --- */}
+                                <div className="w-1/3 h-full overflow-y-auto smooth-scroll px-4 pb-20">
+                                    <div key={`hist-${refreshTrigger}`} className="pt-2">
+                                        
+                                        <HCCard className="cascade-item !p-4">
+                                            <div className="flex justify-between items-center mb-4">
+                                                <button onClick={() => setViewingMonth(new Date(currentYear, currentMonthIndex - 1, 1))} className="w-8 h-8 rounded bg-black/40 hover:bg-black/60 flex items-center justify-center border border-white/10"><i className="ph-bold ph-caret-left"></i></button>
+                                                <span className="font-pixel uppercase text-[#E5B13A] tracking-widest">{MONTHS[currentMonthIndex]} {currentYear}</span>
+                                                <button onClick={() => setViewingMonth(new Date(currentYear, currentMonthIndex + 1, 1))} className="w-8 h-8 rounded bg-black/40 hover:bg-black/60 flex items-center justify-center border border-white/10"><i className="ph-bold ph-caret-right"></i></button>
+                                            </div>
+                                            <div className="grid grid-cols-7 gap-y-2 text-center">
+                                                {WEEKDAYS.map(day => <div key={day} className="text-[10px] uppercase font-bold text-gray-500 py-1">{day}</div>)}
+                                                {blanks.map(blank => <div key={`blank-${blank}`}></div>)}
+                                                {monthDays.map(day => {
+                                                    const dateStr = `${currentYear}-${String(currentMonthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                                                    const dayData = logs[dateStr];
+                                                    const hasData = dayData && (dayData.washed || dayData.status?.length>0 || dayData.treatment?.minutes>0 || dayData.salon || dayData.heat?.active || dayData.extras?.length>0 || Object.keys(dayData.routine||{}).length>0);
+                                                    const isSel = selectedHistoryDate === dateStr;
+                                                    return (
+                                                        <button key={day} onClick={() => setSelectedHistoryDate(dateStr)} className={`w-10 h-10 mx-auto flex flex-col items-center justify-center rounded-lg text-sm font-bold transition-all ${isSel ? 'bg-[#E5B13A] text-black shadow-lg' : 'bg-transparent text-gray-300 hover:bg-white/5'}`}>
+                                                            {day}
+                                                            {hasData && (<div className="flex mt-1"><span className={`w-1.5 h-1.5 rounded-full ${isSel ? 'bg-black' : 'bg-[#E5B13A]'}`}></span></div>)}
+                                                        </button>
+                                                    )
+                                                })}
+                                            </div>
+                                        </HCCard>
+
+                                        <div className="cascade-item mt-6">
+                                            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-2 px-2"><i className="ph-fill ph-calendar text-[#E5B13A]"></i> {formatDateVisual(selectedHistoryDate)}</h3>
+                                            
+                                            {logs[selectedHistoryDate] && (logs[selectedHistoryDate].washed || logs[selectedHistoryDate].status?.length>0 || logs[selectedHistoryDate].treatment?.minutes>0 || logs[selectedHistoryDate].salon || logs[selectedHistoryDate].heat?.active || logs[selectedHistoryDate].extras?.length>0 || Object.keys(logs[selectedHistoryDate].routine||{}).length>0) ? (
+                                                <div className="space-y-3">
+                                                    {logs[selectedHistoryDate].washed && (
+                                                        <div className="bg-[#3B533F]/20 border border-[#3B533F] p-3 rounded-xl flex items-center gap-3"><div className="p-1.5 bg-[#3B533F] rounded text-white"><i className="ph-fill ph-drop"></i></div><span className="font-bold text-sm text-green-100">Cabelo Lavado</span></div>
+                                                    )}
+                                                    {logs[selectedHistoryDate].status?.length > 0 && (
+                                                        <div className="bg-black/40 border border-white/5 p-3 rounded-xl flex gap-2 flex-wrap">
+                                                            {logs[selectedHistoryDate].status.map((m, i) => <span key={i} className="text-[10px] bg-white/10 px-2 py-1 rounded border border-white/10 uppercase font-bold text-gray-200">{HAIR_STATUS.find(x=>x.id===m.status)?.label}</span>)}
+                                                        </div>
+                                                    )}
+                                                    {logs[selectedHistoryDate].treatment?.minutes > 0 && (
+                                                        <div className="bg-[#E5B13A]/10 border border-[#E5B13A]/30 p-3 rounded-xl flex justify-between items-center"><span className="uppercase font-bold text-[10px] tracking-widest text-[#E5B13A] flex items-center gap-2"><i className="ph-fill ph-magic-wand text-lg"></i> Máscara</span><span className="font-bold text-white">{logs[selectedHistoryDate].treatment.minutes}m</span></div>
+                                                    )}
+                                                    {logs[selectedHistoryDate].salon && (
+                                                        <div className="bg-purple-900/20 border border-purple-500/30 p-3 rounded-xl flex justify-between items-center"><span className="uppercase font-bold text-[10px] tracking-widest text-purple-300 flex items-center gap-2"><i className="ph-fill ph-scissors text-lg"></i> Salão VIP</span><span className="font-bold text-white text-xs">{HAIR_STATUS.find(m => m.id === logs[selectedHistoryDate].salon.mood)?.label}</span></div>
+                                                    )}
+                                                    <HCButton variant="dark" onClick={() => { handleNavMenuClick('home'); setActiveDateStr(selectedHistoryDate); }} className="w-full mt-6 py-2">Alterar Registos</HCButton>
+                                                </div>
+                                            ) : (
+                                                <div className="text-center p-8 rounded-xl border border-dashed border-white/20 bg-black/20">
+                                                    <i className="ph-fill ph-ghost text-4xl text-gray-600 mb-3 block"></i>
+                                                    <p className="text-sm text-gray-400 mb-4">Quarto vazio neste dia.</p>
+                                                    <HCButton variant="gold" onClick={() => { handleNavMenuClick('home'); setActiveDateStr(selectedHistoryDate); }} className="mx-auto text-xs py-2 px-6">Começar a Registar</HCButton>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                {/* --- ABA: ESTATÍSTICAS (Status VIP) --- */}
+                                <div className="w-1/3 h-full overflow-y-auto smooth-scroll px-4 pb-20">
+                                    <div key={`stats-${refreshTrigger}`} className="pt-2">
+                                        
+                                        <div className="cascade-item flex gap-2 overflow-x-auto pb-4 scrollbar-hide">
+                                            {STAT_PERIODS.map(period => (
+                                                <button key={period.val} onClick={() => { if (period.val === 'custom') setIsCustomDateOpen(true); else setStatsPeriod(period.val); }} className={`px-4 py-2 text-[10px] rounded-lg uppercase font-bold whitespace-nowrap transition-colors ${statsPeriod === period.val ? 'bg-[#E5B13A] text-black' : 'bg-black/40 text-gray-400 border border-white/5'}`}>{period.label}</button>
+                                            ))}
+                                        </div>
+
+                                        <div className="grid grid-cols-2 gap-3">
+                                            <HCCard onClick={() => setActiveStatModal({ title: 'Maioria do Tempo', icon: stats.topStatus.icon, iconColor: stats.topStatus.color, value: stats.topStatus.label })} className="cascade-item col-span-2 !mb-0 flex-row items-center justify-between !p-5">
+                                                <div>
+                                                    <p className="text-[10px] uppercase font-bold text-gray-500 mb-1 tracking-widest">Maioria do Tempo</p>
+                                                    <h3 className="text-xl font-bold text-white">{stats.topStatus.label}</h3>
+                                                </div>
+                                                <HCBadge icon={stats.topStatus.icon} color={stats.topStatus.color} size="w-14 h-14" iconSize="text-3xl" />
+                                            </HCCard>
+
+                                            <HCCard onClick={() => setActiveStatModal({ title: 'Total de Lavagens', icon: 'ph-drop', iconColor: 'text-blue-400', value: `${stats.totalWashes}x` })} className="cascade-item col-span-1 !mb-0 text-center items-center !p-5 bg-gradient-to-b from-blue-900/20 to-transparent">
+                                                <i className="ph-fill ph-drop text-blue-400 text-4xl mb-3 mt-1"></i>
+                                                <p className="text-[10px] uppercase font-bold text-gray-400 tracking-widest mb-1">Lavagens</p>
+                                                <p className="text-2xl font-bold text-white">{stats.totalWashes}</p>
+                                            </HCCard>
+
+                                            <HCCard onClick={() => setActiveStatModal({ title: 'Tratamentos Feitos', icon: 'ph-magic-wand', iconColor: 'text-[#E5B13A]', value: `${stats.treatUses}x` })} className="cascade-item col-span-1 !mb-0 text-center items-center !p-5 bg-gradient-to-b from-[#E5B13A]/10 to-transparent">
+                                                <i className="ph-fill ph-magic-wand text-[#E5B13A] text-4xl mb-3 mt-1"></i>
+                                                <p className="text-[10px] uppercase font-bold text-gray-400 tracking-widest mb-1">Máscaras</p>
+                                                <p className="text-2xl font-bold text-white">{stats.treatUses}</p>
+                                            </HCCard>
+
+                                            <HCCard onClick={() => setActiveStatModal({ title: 'Visitas ao Salão', icon: 'ph-scissors', iconColor: 'text-purple-400', value: `${stats.totalSalon}x` })} className="cascade-item col-span-2 !mb-0 flex-row items-center justify-between !p-5">
+                                                <div>
+                                                    <p className="text-[10px] uppercase font-bold text-gray-500 mb-1 tracking-widest">Visitas ao Salão</p>
+                                                    <h3 className="text-lg font-bold text-white">{stats.totalSalon} Registos</h3>
+                                                </div>
+                                                <div className="w-12 h-12 rounded-full bg-purple-900/40 flex items-center justify-center border border-purple-500/30">
+                                                    <i className="ph-fill ph-scissors text-purple-400 text-2xl"></i>
+                                                </div>
+                                            </HCCard>
+
+                                            <HCCard onClick={() => setActiveStatModal({ title: 'Uso de Calor', icon: 'ph-fire', iconColor: 'text-orange-500', value: `${stats.heatDays}d` })} className="cascade-item col-span-2 !mb-6 flex-row items-center justify-between !p-5">
+                                                <div>
+                                                    <p className="text-[10px] uppercase font-bold text-gray-500 mb-1 tracking-widest">Calor Aplicado</p>
+                                                    <p className="text-lg font-bold text-white">{stats.heatDays} dias</p>
+                                                </div>
+                                                <div className="w-12 h-12 rounded-full bg-orange-900/40 flex items-center justify-center border border-orange-500/30">
+                                                    <i className="ph-fill ph-fire text-orange-500 text-2xl"></i>
+                                                </div>
+                                            </HCCard>
+                                        </div>
+                                    </div>
+                                </div>
+                            
+                            </div>
+                        </div>
+
+                        {/* --- TOOLBAR INFERIOR (Habbo Moderno/Unity) --- */}
+                        <div className="absolute bottom-4 left-4 right-4 h-16 bg-[#1A1A1A]/95 backdrop-blur-md rounded-2xl border border-white/10 flex items-center justify-around px-2 shadow-[0_10px_30px_rgba(0,0,0,0.8)] z-[60]">
+                            <button onClick={() => handleNavMenuClick('home')} className={`relative w-12 h-12 rounded-xl flex items-center justify-center transition-all ${activeTab === 'home' && !isSettingsOpen ? 'bg-[#E5B13A]/20 text-[#E5B13A]' : 'text-gray-400 hover:text-white'}`}>
+                                {activeTab === 'home' && !isSettingsOpen && <span className="absolute -top-1 w-1 h-1 bg-[#E5B13A] rounded-full"></span>}
+                                <i className="ph-fill ph-backpack text-2xl"></i>
+                            </button>
+                            <button onClick={() => handleNavMenuClick('calendar')} className={`relative w-12 h-12 rounded-xl flex items-center justify-center transition-all ${activeTab === 'calendar' && !isSettingsOpen ? 'bg-[#E5B13A]/20 text-[#E5B13A]' : 'text-gray-400 hover:text-white'}`}>
+                                {activeTab === 'calendar' && !isSettingsOpen && <span className="absolute -top-1 w-1 h-1 bg-[#E5B13A] rounded-full"></span>}
+                                <i className="ph-fill ph-calendar-blank text-2xl"></i>
+                            </button>
+                            
+                            {/* HC Center Badge */}
+                            <div className="relative -top-4 w-16 h-16 flex items-center justify-center">
+                                <div className="absolute inset-0 bg-[#E5B13A] opacity-20 blur-xl rounded-full"></div>
+                                <HCBadge icon="ph-crown" color="text-[#1A1A1A]" size="w-14 h-14" iconSize="text-2xl" />
+                            </div>
+
+                            <button onClick={() => handleNavMenuClick('stats')} className={`relative w-12 h-12 rounded-xl flex items-center justify-center transition-all ${activeTab === 'stats' && !isSettingsOpen ? 'bg-[#E5B13A]/20 text-[#E5B13A]' : 'text-gray-400 hover:text-white'}`}>
+                                {activeTab === 'stats' && !isSettingsOpen && <span className="absolute -top-1 w-1 h-1 bg-[#E5B13A] rounded-full"></span>}
+                                <i className="ph-fill ph-chart-bar text-2xl"></i>
+                            </button>
+                            <button onClick={() => setIsSettingsOpen(true)} className={`relative w-12 h-12 rounded-xl flex items-center justify-center transition-all ${isSettingsOpen ? 'bg-[#E5B13A]/20 text-[#E5B13A]' : 'text-gray-400 hover:text-white'}`}>
+                                {isSettingsOpen && <span className="absolute -top-1 w-1 h-1 bg-[#E5B13A] rounded-full"></span>}
+                                <i className="ph-fill ph-gear text-2xl"></i>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+
+
